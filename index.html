@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>새해 첫 배달</title>
+<meta name="claude:search" content="눈 덮인 작은 마을을 3인칭으로 돌아다니며 동물 주민들과 대화하는 3D 이야기 게임. 배달 양이 되어 짐 네 개를 나르고, 마지막엔 언덕 위 등불지기를 만나 생일 파티로 이어진다. 파스텔 새벽빛, 둥글둥글한 캐릭터, 오르골 음악. 3D story adventure, walking game, birthday gift, 생일 선물 게임, 힐링 게임.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<style>
+/* 새벽 라벤더 하늘 + 크림색 종이 + 빨간 목도리. 제목 Jua, 본문 Gowun Dodum, 편지 Gaegu */
+:root{color-scheme:light;--paper:#fffaf1;--ink:#43324a;--soft:#7d6b85;--berry:#c8475a;--gold:#f2b04e;--night:#39407a;
+--jua:'Jua','Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;--body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;--hand:'Gaegu','Gowun Dodum','Noto Sans CJK KR',cursive}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#8f93cf;color:var(--ink);font:18px/1.6 var(--body);color-scheme:light;user-select:none;-webkit-user-select:none;word-break:keep-all;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.btn{min-height:54px;padding:10px 30px 8px;border-radius:30px;background:var(--berry);color:#fff;font:400 22px/1.3 var(--jua);box-shadow:0 5px 0 #943143}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #943143}
+.btn.alt{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 #cdbfc9}
+.btn:disabled{opacity:.6;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="눈 덮인 작은 마을의 3D 화면"></canvas>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:6vh max(7vw,24px);color:#fff;background:linear-gradient(90deg,#39407acc,#39407a55 42%,#39407a00 68%);transition:opacity .8s}
+#title h1{margin:0;font:400 clamp(52px,8.4vw,104px)/1.02 var(--jua);letter-spacing:-.02em;text-shadow:0 4px 0 #39407a88}
+#title p{margin:0;font-size:clamp(17px,2vw,21px);text-shadow:0 1px 6px #2b306699}
+#title .go{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+#title small{font-size:15px;opacity:.92;margin-top:6px;text-shadow:0 1px 6px #2b3066}
+@media(max-aspect-ratio:1/1){#title{justify-content:space-between;align-items:center;text-align:center;padding:8vh 20px 6vh;background:linear-gradient(#39407ad0,#39407a00 42%,#39407a00 66%,#39407aa8)}#title .go{justify-content:center}#title .top{display:grid;gap:12px}#title .bot{display:grid;gap:6px;justify-items:center}}
+</style>
+<section id="title">
+  <div class="top"><h1>새해 첫 배달</h1><p>1월 1일 새벽, 작은 눈 마을에서 생긴 일</p></div>
+  <div class="bot"><div class="go"><button class="btn" id="start" disabled>눈 쌓는 중…</button><button class="btn alt" id="again" hidden>처음부터</button></div>
+  <small>10분쯤 걸려요. 소리를 켜면 더 좋아요.</small></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;transition:opacity .35s}
+#hud.off{opacity:0}#hud.off *{pointer-events:none!important}
+#goal{position:absolute;left:14px;top:14px;max-width:min(430px,calc(100% - 150px));padding:9px 18px 8px;border-radius:22px;background:var(--paper);font:400 18px/1.35 var(--jua);box-shadow:0 3px 0 #39407a33}
+#lamps{position:absolute;right:66px;top:14px;display:flex;gap:1px;height:44px;align-items:center}
+#lamps svg{width:23px;height:36px;display:block}
+#lamps .g{fill:#ffffff3d;transition:fill .6s}#lamps .on .g{fill:#ffd36b}#lamps .on{filter:drop-shadow(0 0 7px #ffcf66)}
+#snd{pointer-events:auto;position:absolute;right:12px;top:14px;width:46px;height:46px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 3px 0 #39407a33}
+#act{pointer-events:auto;position:absolute;right:max(22px,4vw);bottom:max(30px,6vh);min-width:128px;min-height:72px;padding:12px 26px 9px;border-radius:38px;font-size:24px;transition:opacity .15s,transform .15s}
+#act kbd{font:400 14px var(--jua);opacity:.85;margin-left:7px;padding:2px 7px;border-radius:7px;background:#ffffff33}
+@media(hover:none){#act kbd{display:none}}
+#stick{position:absolute;width:124px;height:124px;border-radius:50%;background:#ffffff3a;border:3px solid #ffffffa0;left:26px;bottom:34px;opacity:.75}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--paper);box-shadow:0 3px 0 #39407a40}
+@media(hover:hover) and (pointer:fine){#stick{display:none}}
+#hint{position:absolute;left:50%;bottom:max(122px,18vh);transform:translateX(-50%);width:max-content;max-width:calc(100% - 36px);padding:10px 20px 9px;border-radius:20px;background:#39407ae0;color:#fff;font-size:17px;text-align:center;transition:opacity .5s}
+@media(max-width:520px){#goal{font-size:17px;max-width:calc(100% - 28px);top:68px}#lamps{left:14px;right:auto}}
+</style>
+<div id="hud" class="off">
+  <div id="goal" role="status">배달이 네 개 있어요</div>
+  <div id="lamps" aria-label="켜진 등불"></div>
+  <button id="snd" aria-label="소리 끄기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#43324a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="#43324a"/><path id="sndw" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>
+  <div id="stick"><i></i></div>
+  <div id="hint" hidden></div>
+  <button id="act" class="btn" hidden></button>
+</div>
+
+<style>
+#talk{position:fixed;left:50%;bottom:max(18px,3.5vh);transform:translateX(-50%);width:min(760px,calc(100% - 24px));z-index:5}
+#box{position:relative;background:var(--paper);border-radius:28px;padding:30px 30px 26px;min-height:128px;box-shadow:0 6px 0 #39407a40;cursor:pointer}
+#who{position:absolute;left:24px;top:-19px;padding:6px 18px 4px;border-radius:18px;color:#fff;font:400 19px/1.3 var(--jua);transform:rotate(-1.5deg)}
+#say{margin:0;font-size:clamp(20px,2.4vw,23px);line-height:1.55;min-height:3.1em;white-space:pre-line}
+#talk.narr #box{background:#39407aea;color:#fff;text-align:center}#talk.narr #who{display:none}
+#nx{position:absolute;right:24px;bottom:12px;width:0;height:0;border:9px solid transparent;border-top:12px solid var(--berry);border-bottom:0;animation:nx .9s ease-in-out infinite alternate}
+#talk.narr #nx{border-top-color:var(--gold)}
+@keyframes nx{to{transform:translateY(6px)}}
+#opts{display:grid;gap:10px;margin:0 0 30px;justify-items:end}
+#opts button{min-height:52px;padding:11px 24px 9px;border-radius:26px;background:var(--paper);border:3px solid var(--berry);font:400 20px/1.35 var(--jua);text-align:left;box-shadow:0 4px 0 #39407a33}
+#opts button:hover{background:#ffe9e3}
+#cap{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 26px 10px;border-radius:26px;background:#39407ae0;color:#fff;font-size:clamp(20px,2.4vw,23px);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;z-index:4}
+#skip{position:fixed;right:14px;top:14px;z-index:6;padding:8px 18px 6px;min-height:44px;border-radius:22px;background:#39407acc;color:#fff;font:400 17px var(--jua)}
+#fade{position:fixed;inset:0;background:#fff8ea;opacity:0;pointer-events:none;transition:opacity 1s;z-index:8}
+.veil{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px 16px;background:#39407a8c;overflow:auto;touch-action:pan-y}
+.pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.7) rotate(-5deg);opacity:0}}
+#slip{width:min(430px,100%);padding:40px 34px 30px;background:#fff6dc;border-radius:6px;text-align:center;rotate:-1.6deg;box-shadow:0 12px 0 #2b306633;position:relative}
+#slip::before{content:'';position:absolute;left:50%;top:-17px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--gold);box-shadow:inset -5px -5px 0 #d98f2f}
+#slip p{margin:0 0 20px;font:700 30px/1.45 var(--hand)}#slip small{font-size:16px;color:var(--soft);display:block;margin-bottom:18px}
+#ask{width:min(470px,100%);padding:34px 30px 32px;background:var(--paper);border-radius:28px;text-align:center}
+#ask label{display:block;font:400 26px/1.4 var(--jua)}#ask p{margin:6px 0 18px;font-size:17px;color:var(--soft)}
+#ask input{width:100%;height:68px;border-radius:18px;border:3px solid var(--gold);background:#fff;text-align:center;font:400 32px var(--jua);color:var(--ink);margin-bottom:18px;user-select:text;-webkit-user-select:text}
+</style>
+<div id="talk" hidden><div id="opts"></div><div id="box"><div id="who"></div><p id="say" aria-live="polite"></p><i id="nx"></i></div></div>
+<div id="cap"></div>
+<button id="skip" hidden>건너뛰기</button>
+<div id="fade"></div>
+<div id="slipv" class="veil" hidden><div id="slip" class="pop"><p id="slipt"></p><small>보낸 이의 이름은 없어요</small><button class="btn" id="slipb">주머니에 넣기</button></div></div>
+<form id="askv" class="veil" hidden autocomplete="off"><div id="ask" class="pop"><label for="nm">네 이름을 들려주겠니?</label><p>직함도, 누구 엄마도 아닌 진짜 이름이요. 성은 빼고 적어 주세요.</p><input id="nm" maxlength="10" placeholder="이름" autocomplete="off" spellcheck="false"><button class="btn" id="nmb" disabled>들려주기</button></div></form>
+
+<style>
+#letv{background:#39407a66}
+#let{width:min(620px,100%);background:#fffdf3 repeating-linear-gradient(#0000 0 39px,#c9d3ee 39px 40px);background-position:0 26px;padding:30px 34px 34px;border-radius:8px;box-shadow:0 14px 0 #2b306633;margin:auto}
+#let div{font:700 25px/40px var(--hand);white-space:pre-line}
+#letf{text-align:right;padding-top:40px}#let .btn{display:block;margin:28px auto 0}
+#endv{background:#fbe6cf;display:block;padding:0}
+#end{max-width:780px;margin:0 auto;padding:max(44px,7vh) 22px 60px}
+#end h2{font:400 clamp(32px,5.6vw,50px)/1.15 var(--jua);margin:0 0 14px;text-wrap:balance}
+#end>p{margin:0 0 30px;font-size:19px;max-width:34em}
+#end ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
+#end li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 22px;padding:20px 0;border-top:2px solid #e3b99a}
+#end li span{font:400 17px/1.5 var(--jua);color:#9a4a3c}#end li b{font:700 27px/1.35 var(--hand)}
+#end li q{grid-column:2;quotes:none;font-size:17px;line-height:1.7}#end li cite{font-style:normal;color:#9a4a3c;white-space:nowrap}
+#end .go{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}#end small{display:block;margin-top:26px;font-size:15px;color:#7d5a4e}
+@media(max-width:560px){#end li{grid-template-columns:minmax(0,1fr)}#end li q{grid-column:1}#let{padding:30px 22px 30px}#let div{font-size:23px}}
+</style>
+<div id="letv" class="veil" hidden><div id="let" class="pop"><div id="lett"></div><div id="letf"></div><button class="btn" id="letb">다 읽었어요</button></div></div>
+<div id="endv" class="veil" hidden><div id="end">
+  <h2>쪽지를 쓴 분은 처음부터 같이 걷고 있었어요</h2>
+  <p id="endp"></p><ul id="endl"></ul>
+  <div class="go"><button class="btn" id="stay">마을 더 걷기</button><button class="btn alt" id="re">처음부터 다시</button></div>
+  <small>성경 본문은 개역한글판이에요.</small></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+/* ───────── 선물하는 사람이 고치는 곳 ───────── */
+const GIFT={
+  letter:`엄마에게
+
+엄마, 생일 축하해!!!🎉🎉🎉
+
+1월 1일이 생일이라 늘 새해 인사에 묻히기 쉬웠지🥲
+그래서 올해는 '해피뉴이어'보다 태어나 줘서 고맙다는 말을 먼저 말해보려고 해!!
+
+온 세상 모두가 불꽃놀이하고 카운트다운까지 하며 기다리는 날에 태어난 울 김엄마. 나두 그게 꼭 엄마를 축하하는 것 같아서 좋아!!
+
+1월은 엄마가 먹고 싶은 것 먼저 먹고, 가고 싶은 데 먼저 가도록 하자!! 나도 엄마 놀러가믄 꼭 항상 옆에 있는 딸이 될게
+
+쿠우쿠우 먹고 오래오래 건강하기. 약속!!`,
+  from:'다공이'
+};
+</script>
+<script src="world.js"></script>
+<script src="story.js"></script>
+</body>
+</html>
