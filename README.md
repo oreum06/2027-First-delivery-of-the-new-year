@@ -22,7 +22,7 @@
 
 ## 파일
 
-- `index.html`: 화면과 글 상자. 편지는 `GIFT`의 `letter`와 `from`에서 고칩니다.
+- `index.html`: 화면과 글 상자. 엄마 이름과 편지는 `GIFT`의 `name`, `letter`, `from`에서 고칩니다.
 - `world.js`: 마을, 캐릭터, 빛, 음악
 - `story.js`: 조작, 카메라, 대사
 
